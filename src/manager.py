@@ -1,6 +1,6 @@
 from src.models import Apartment, Bill, Parameters, Tenant, TenantSettlement, Transfer, ApartmentSettlement
 from typing import List, Tuple
-
+#funkcjonalnosc c
 class Manager:
     def __init__(self, parameters: Parameters):
         self.parameters = parameters 
@@ -11,6 +11,25 @@ class Manager:
         self.bills = []
        
         self.load_data()
+
+    min_transfer_amount = 0.0
+    max_transfer_amount = 10000.0
+
+    def validate_transfer_amount(self, transfer) -> list[str]:
+        errors = []
+        if transfer.amount_pln < self.min_transfer_amount:
+            errors.append(f"Kwota transferu {transfer.amount_pln} jest mniejsza od minimalnej {self.min_transfer_amount}")
+        if transfer.amount_pln > self.max_transfer_amount:
+            errors.append(f"Kwota transferu {transfer.amount_pln} przekracza maksymalną {self.max_transfer_amount}")
+        return errors
+
+    def validate_all_transfers(self) -> dict[str, list[str]]:
+        report = {}
+        for idx, transfer in enumerate(self.transfers):
+            errors = self.validate_transfer_amount(transfer)
+            if errors:
+                report[f"transfer-{idx}"] = errors
+        return report
 
     def load_data(self):
         self.apartments = Apartment.from_json_file(self.parameters.apartments_json_path)
@@ -25,10 +44,7 @@ class Manager:
         return True
     
     def get_apartment(self, apartment_key: str) -> Apartment | None:
-        for apartment in self.apartments.values():
-            if apartment.key == apartment_key:
-                return apartment
-        return None
+        return self.apartments.get(apartment_key)
 
     def get_apartment_costs(self, apartment_key: str, year: int = None, month: int = None) -> float | None:
         if month is not None and (month < 1 or month > 12):
@@ -104,14 +120,14 @@ class Manager:
         
         return total_deposits - total_due
     
-    def get_annual_balance(self, year: int) -> float:
-        total_income = sum([transfer.amount_pln for transfer in self.transfers if transfer.settlement_year == year])
-        total_due = sum([bill.amount_pln for bill in self.bills if bill.settlement_year == year])
-        return total_income - total_due
-    
     def has_any_bills(self, apartment_key: str, year: int, month: int) -> bool:
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
         return any([bill for bill in self.bills if bill.apartment == apartment_key and bill.settlement_year == year and bill.settlement_month == month])
+    
+    def get_annual_balance(self, year: int) -> float:
+        total_income = sum([transfer.amount_pln for transfer in self.transfers if transfer.settlement_year == year])
+        total_due = sum([bill.amount_pln for bill in self.bills if bill.settlement_year == year])
+        return total_income - total_due 
