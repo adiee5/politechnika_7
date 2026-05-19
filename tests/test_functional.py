@@ -85,3 +85,23 @@ def test_apartment_has_any_bills():
 
     has_bills = manager.has_any_bills('apart-polanka', 2025, 3)
     assert has_bills == False
+
+def test_edge_values():
+    min_value = 0
+    max_value = 10000
+    manager = Manager(Parameters(min_transfer_pln=min_value, max_transfer_pln=max_value))
+
+    assert not manager.check_transfers_outside_of_limits(), "There should be no transfers outside of limits"
+
+    manager.transfers.append(Transfer(
+        tenant='tenant-1',
+        date='2025-01-01',
+        settlement_year=2025,
+        settlement_month=1,
+        amount_pln=15000.0
+    ))
+    # this function is supposed to return a list of indexes of transfers that are outside of limits
+    assert len(manager.check_transfers_outside_of_limits()) == 1, "There should be a transfer outside of limits"
+
+    man2 = Manager(Parameters(min_transfer_pln=1000, max_transfer_pln=2000))
+    assert len(man2.check_transfers_outside_of_limits()) == len(manager.transfers), "All transfers should be outside of limits"
