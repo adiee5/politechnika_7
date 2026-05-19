@@ -25,10 +25,7 @@ class Manager:
         return True
     
     def get_apartment(self, apartment_key: str) -> Apartment | None:
-        for apartment in self.apartments.values():
-            if apartment.key == apartment_key:
-                return apartment
-        return None
+        return self.apartments.get(apartment_key)
 
     def get_apartment_costs(self, apartment_key: str, year: int = None, month: int = None) -> float | None:
         if month is not None and (month < 1 or month > 12):
@@ -115,3 +112,10 @@ class Manager:
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
         return any([bill for bill in self.bills if bill.apartment == apartment_key and bill.settlement_year == year and bill.settlement_month == month])
+    
+    def check_transfers_outside_of_limits(self) -> List[int]:
+        output = []
+        for index, transfer in enumerate(self.transfers):
+            if transfer.amount_pln < self.parameters.min_transfer_pln or transfer.amount_pln > self.parameters.max_transfer_pln:
+                output.append(index)
+        return output

@@ -104,4 +104,4 @@ def test_edge_values():
     assert len(manager.check_transfers_outside_of_limits()) == 1, "There should be a transfer outside of limits"
 
     man2 = Manager(Parameters(min_transfer_pln=1000, max_transfer_pln=2000))
-    assert len(man2.check_transfers_outside_of_limits()) == len(manager.transfers), "All transfers should be outside of limits"
+    assert len(man2.check_transfers_outside_of_limits()) == len(man2.transfers), "All transfers should be outside of limits"

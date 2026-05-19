@@ -2,6 +2,7 @@ from pydantic import BaseModel
 from typing import Dict, List
 
 import json
+_TRANSFER_CACHE: dict = {}
 
 
 class Parameters(BaseModel):
@@ -9,6 +10,8 @@ class Parameters(BaseModel):
     tenants_json_path: str = 'data/tenants.json'
     transfers_json_path: str = 'data/transfers.json'
     bills_json_path: str = 'data/bills.json'
+    min_transfer_pln: float = 0.0
+    max_transfer_pln: float = float("inf")
 
 
 class Room(BaseModel):
@@ -24,14 +27,13 @@ class Apartment(BaseModel):
     rooms: Dict[str, Room]
 
     @staticmethod
-    def from_json_file(file_path: str) -> Dict[str,'Apartment']:
+    def from_json_file(file_path: str) -> Dict[str, 'Apartment']:
         data = None
         with open(file_path, 'r') as file:
             data = json.load(file)
         assert isinstance(data, dict), "Expected a dictionary of apartments"
         return {key: Apartment(**apartment) for key, apartment in data.items()}
-
-    
+        
 class Tenant(BaseModel):
     name: str
     apartment: str
@@ -42,13 +44,13 @@ class Tenant(BaseModel):
     date_agreement_to: str
 
     @staticmethod
-    def from_json_file(file_path: str) -> Dict[str,'Tenant']:
+    def from_json_file(file_path: str) -> Dict[str, 'Tenant']:
         data = None
         with open(file_path, 'r') as file:
             data = json.load(file)
         assert isinstance(data, dict), "Expected a dictionary of tenants"
         return {key: Tenant(**tenant) for key, tenant in data.items()}
-    
+
 
 class Transfer(BaseModel):
     amount_pln: float
